@@ -1,0 +1,16 @@
+{
+  "name": "homework-4",
+  "version": "1.0.0",
+  "description": "Калькулятор заказов мастерской рекламной продукции на TypeScript",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yofujitsu/mephi-academy-ts.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}
