@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import type { Product } from './types'
 import type { ProductsResponse } from './types'
-import ProductList from './components/ProductList'
-import RequestState from './components/RequestState'
-import SearchForm from './components/SearchForm'
+import Navigation from './components/Navigation'
+import CatalogPage from './pages/CatalogPage'
+import FavoritesPage from './pages/FavoritesPage'
+import NotFoundPage from './pages/NotFoundPage'
+import ProductPage from './pages/ProductPage'
 
 const PRODUCTS_API_URL = 'https://dummyjson.com/products?limit=30'
 
@@ -11,7 +14,7 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [appliedQuery, setAppliedQuery] = useState('')
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([])
 
   useEffect(() => {
     async function loadProducts() {
@@ -35,38 +38,58 @@ export default function App() {
     void loadProducts()
   }, [])
 
-  const normalizedQuery = appliedQuery.toLowerCase()
-  const filteredProducts =
-    normalizedQuery === ''
-      ? products
-      : products.filter((product) =>
-          product.title.toLowerCase().includes(normalizedQuery),
-        )
+  function handleToggleFavorite(productId: number) {
+    setFavoriteIds((prevIds) =>
+      prevIds.includes(productId)
+        ? prevIds.filter((id) => id !== productId)
+        : [...prevIds, productId],
+    )
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navigation favoritesCount={favoriteIds.length} />
+
       <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="mb-6 text-2xl font-bold text-slate-900 sm:text-3xl">
-          Каталог товаров
-        </h1>
-
-        <SearchForm
-          onSearch={setAppliedQuery}
-          onReset={() => setAppliedQuery('')}
-          hasActiveSearch={appliedQuery !== ''}
-        />
-
-        {isLoading ? (
-          <RequestState status="loading" />
-        ) : error !== null ? (
-          <RequestState status="error" message={error} />
-        ) : filteredProducts.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-base text-slate-600 shadow-xs">
-            Ничего не найдено
-          </div>
-        ) : (
-          <ProductList products={filteredProducts} />
-        )}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <CatalogPage
+                products={products}
+                isLoading={isLoading}
+                error={error}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleToggleFavorite}
+              />
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <FavoritesPage
+                products={products}
+                isLoading={isLoading}
+                error={error}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleToggleFavorite}
+              />
+            }
+          />
+          <Route
+            path="/products/:id"
+            element={
+              <ProductPage
+                products={products}
+                isLoading={isLoading}
+                error={error}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleToggleFavorite}
+              />
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
     </div>
   )
